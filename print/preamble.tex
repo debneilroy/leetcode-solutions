@@ -1,0 +1,149 @@
+\documentclass[10pt,a4paper,twoside]{article}
+\usepackage[a4paper,inner=2.2cm,outer=1.3cm,top=1.7cm,bottom=1.6cm,headheight=13pt,headsep=0.4cm,footskip=0.8cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Charter}[Ligatures={TeXOff,NoCommon}]  % no TeX ligatures or quote curling: text prints exactly as typed
+\setmonofont{Menlo}[Scale=MatchLowercase,Renderer=OpenType,Ligatures={TeXOff,NoCommon}]
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{longtable,booktabs,array}
+\usepackage{fancyhdr}
+\usepackage{emptypage}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage[hidelinks,bookmarksnumbered=false]{hyperref}
+\usepackage{bookmark}
+
+\setlength{\parindent}{0pt}
+% no hyphenation: every word prints whole
+% (a language with no hyphenation patterns; code-line wrapping is unaffected)
+\newlanguage\nohyphenation
+\AtBeginDocument{\language=\nohyphenation}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.55em}
+% list bullet: a small square (U+25A0), a glyph none of the sources use,
+% so the fidelity check can tell list bullets apart from bullets in code
+\renewcommand{\labelitemi}{\raisebox{0.15ex}{\fontspec{Menlo}\scriptsize\symbol{"25A0}}}
+\providecommand{\tightlist}{\setlength{\itemsep}{0.15em}\setlength{\parskip}{0pt}}
+
+% ---------- colours (dark enough to print well in black & white) ----------
+\definecolor{kw}{HTML}{1B2F7A}
+\definecolor{cm}{HTML}{3E5263}
+\definecolor{st}{HTML}{8A2B12}
+\definecolor{codebg}{HTML}{F5F5F2}
+\definecolor{exbg}{HTML}{EFEFEF}
+\definecolor{rulegray}{HTML}{9A9A9A}
+\definecolor{lnum}{HTML}{707070}
+
+% ---------- code listings ----------
+\lstdefinestyle{py}{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{9}{10.5}\selectfont,
+  keywordstyle=\color{kw}\bfseries,
+  commentstyle=\color{cm},
+  stringstyle=\color{st},
+  morestring=[s]{"""}{"""},
+  morestring=[s]{'''}{'''},
+  emph={self,True,False,None},
+  emphstyle=\color{kw},
+  showstringspaces=false,
+  columns=fullflexible, keepspaces=true,
+  extendedchars=true, escapeinside={(*@}{@*)},
+  numbers=left, numberstyle=\fontsize{6}{7}\selectfont\color{lnum}, numbersep=7pt, stepnumber=1,
+  frame=single, framerule=0.4pt, rulecolor=\color{rulegray},
+  backgroundcolor=\color{codebg},
+  xleftmargin=1.6em, framexleftmargin=0.3em, framesep=4pt,
+  breaklines=true, breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{rulegray}{\ttfamily\symbol{"21AA}}\space},
+  tabsize=4,
+  aboveskip=0.6em, belowskip=0.6em,
+}
+\lstdefinestyle{example}{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible, keepspaces=true, extendedchars=true, escapeinside={(*@}{@*)},
+  moredelim=[is][\bfseries]{**}{**},
+  frame=single, framerule=0.4pt, rulecolor=\color{rulegray},
+  backgroundcolor=\color{exbg},
+  xleftmargin=0.3em, xrightmargin=0.3em, framesep=5pt,
+  breaklines=true, postbreak=\mbox{\textcolor{rulegray}{\ttfamily\symbol{"21AA}}\space},
+  aboveskip=0.4em, belowskip=0.6em,
+}
+
+% ---------- headings ----------
+\titleformat*{\section}{\large\bfseries}
+\titlespacing*{\section}{0pt}{1.1em}{0.3em}
+% Variant heading. make.py adds \clearpage before any heading that would land in
+% the bottom 3cm of a page (\needspace misjudges space right after a listing).
+\newcommand{\variantheading}[1]{%
+  \par\vspace{0.9em}%
+  {\noindent\textcolor{rulegray}{\rule{\linewidth}{0.8pt}}\par\nopagebreak\vspace{0.15em}
+   % contents entry recorded inside the title line, so it gets the title's page
+   \noindent\phantomsection\addcontentsline{toc}{subsection}{#1}\textbf{\large #1}\par\nopagebreak}\vspace{0.2em}}
+
+% ---------- running header / footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small\nouppercase{\leftmark}}
+\fancyhead[RO]{\small\nouppercase{\rightmark}}
+\fancyfoot[LE,RO]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- problem header box ----------
+% #1 title  #2 difficulty  #3 tags  #4 accepted  #5 url  #6 label
+\newcommand{\problemstart}[6]{%
+  \markboth{#1}{#1}%
+  \phantomsection\label{#6}%
+  \addcontentsline{toc}{section}{#1\quad{\normalfont\small(#2)}}%
+  \begin{tcolorbox}[enhanced, colback=white, colframe=black, boxrule=0.9pt,
+      arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt]
+    {\LARGE\bfseries #1}\par\vspace{0.35em}
+    {\small \textbf{Difficulty:} #2\par
+     \textbf{Tags:} #3\par
+     \ifx\relax#4\relax\else\textbf{Accepted:} #4\par\fi
+     \textbf{Link:} \texttt{\footnotesize #5}}
+  \end{tcolorbox}\vspace{0.3em}}
+
+% ---------- table of contents ----------
+\setcounter{tocdepth}{2}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\renewcommand{\cftsecaftersnum}{}
+\setlength{\cftbeforesecskip}{0.5em}
+\renewcommand{\cftsubsecfont}{\small}
+\renewcommand{\cftsubsecpagefont}{\small}
+\setlength{\cftsubsecindent}{1.5em}
+
+\begin{document}
+
+\thispagestyle{plain}
+\markboth{Checklist}{Checklist}
+{\LARGE\bfseries LeetCode Practice Book: 15 Problems\par}
+\vspace{0.3em}
+{\large Problem statements, solutions and variants, printed exactly as in the repository\par}
+\vspace{0.2em}
+{\small Built from the leetcode-solutions repository on \today\par}
+\vspace{1em}
+\section*{Checklist}
+Tick a box each time you solve a problem from memory.
+
+\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{r p{8.2cm} l r c c c}
+\toprule
+\# & Problem & Level & Page & 1 & 2 & 3 \\
+\midrule
+\endhead
+%%CHECKLIST%%
+\bottomrule
+\end{longtable}
+\renewcommand{\arraystretch}{1}
+
+\clearpage
+\renewcommand{\contentsname}{Contents}
+\tableofcontents
+\pagestyle{fancy}
+
+%%BODY%%
+
+\end{document}
